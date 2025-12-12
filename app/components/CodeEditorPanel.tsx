@@ -73,8 +73,20 @@ export default function CodeEditorPanel({
         const { autocompletion } = autocompleteMod
         const currentLanguage = language // Capture current language
         
+        // Type definition for CompletionResult
+        type CompletionResult = {
+          from: number
+          options: Array<{
+            label: string
+            type: string
+            apply: string
+            detail: string
+            boost: number
+          }>
+        }
+        
         // Create AI autocomplete source function
-        const aiCompletionSource = async (context: any) => {
+        const aiCompletionSource = async (context: any): Promise<CompletionResult | null> => {
           const { state, pos } = context
           const doc = state.doc
           
@@ -99,7 +111,7 @@ export default function CodeEditorPanel({
           }
           
           // Debounce API calls (shorter delay for explicit triggers)
-          return new Promise((resolve) => {
+          return new Promise<CompletionResult | null>((resolve) => {
             if (autocompleteTimeoutRef.current) {
               clearTimeout(autocompleteTimeoutRef.current)
             }
